@@ -27,14 +27,16 @@ const getWedgePath = (cx: number, cy: number, rOut: number, rIn: number, startDe
   const start = (startDeg * Math.PI) / 180;
   const end = (endDeg * Math.PI) / 180;
 
-  const x1 = cx + rOut * Math.cos(start);
-  const y1 = cy + rOut * Math.sin(start);
-  const x2 = cx + rOut * Math.cos(end);
-  const y2 = cy + rOut * Math.sin(end);
-  const x3 = cx + rIn * Math.cos(end);
-  const y3 = cy + rIn * Math.sin(end);
-  const x4 = cx + rIn * Math.cos(start);
-  const y4 = cy + rIn * Math.sin(start);
+  const R = (n: number) => Number(n.toFixed(4));
+
+  const x1 = R(cx + rOut * Math.cos(start));
+  const y1 = R(cy + rOut * Math.sin(start));
+  const x2 = R(cx + rOut * Math.cos(end));
+  const y2 = R(cy + rOut * Math.sin(end));
+  const x3 = R(cx + rIn * Math.cos(end));
+  const y3 = R(cy + rIn * Math.sin(end));
+  const x4 = R(cx + rIn * Math.cos(start));
+  const y4 = R(cy + rIn * Math.sin(start));
 
   return `M ${x1} ${y1} A ${rOut} ${rOut} 0 0 1 ${x2} ${y2} L ${x3} ${y3} A ${rIn} ${rIn} 0 0 0 ${x4} ${y4} Z`;
 };
@@ -75,8 +77,8 @@ export default function NPSRating({ value, onChange }: NPSRatingProps) {
             // Center for text
             const textAngle = (angleStart + 15) * Math.PI / 180;
             const textR = (rOut + rIn) / 2;
-            const tx = centerX + textR * Math.cos(textAngle);
-            const ty = centerY + textR * Math.sin(textAngle);
+            const tx = Number((centerX + textR * Math.cos(textAngle)).toFixed(4));
+            const ty = Number((centerY + textR * Math.sin(textAngle)).toFixed(4));
 
             const color = active ? NPS_HOVER_COLORS[num] : NPS_COLORS[num];
 

@@ -14,18 +14,18 @@ export default function MultiSelect({ items, values, onChange }: MultiSelectProp
   };
 
   return (
-    <div className="space-y-2 w-full max-w-xl mx-auto">
+    <div className="space-y-4 w-full max-w-2xl mx-auto">
       {items.map((item) => {
         const isSelected = values.includes(item);
         return (
           <label
             key={item}
             className={`
-              flex items-center gap-4 p-3 px-4 rounded-xl border-4 cursor-pointer 
-              transition-all duration-300
-              ${isSelected 
-                ? 'bg-blue-50 border-blue-500 shadow-lg scale-[1.02]' 
-                : 'bg-white border-gray-100 hover:border-blue-200 hover:bg-blue-50/10'
+              flex items-center gap-5 p-5 rounded-2xl border-4 cursor-pointer
+              transition-all duration-300 hover:scale-[1.02]
+              ${isSelected
+                ? 'bg-blue-50 border-blue-500 shadow-lg scale-[1.02]'
+                : 'bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50/20'
               }
             `}
           >
@@ -37,17 +37,17 @@ export default function MultiSelect({ items, values, onChange }: MultiSelectProp
                 className="sr-only"
               />
               <div className={`
-                w-7 h-7 rounded-lg border-2 flex items-center justify-center transition-all duration-200
+                w-8 h-8 rounded-lg border-3 flex items-center justify-center transition-all duration-200
                 ${isSelected ? 'bg-blue-500 border-blue-500' : 'bg-white border-gray-300'}
               `}>
                 {isSelected && (
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 )}
               </div>
             </div>
-            <span className={`text-lg transition-colors font-black tracking-tight ${isSelected ? 'text-blue-900' : 'text-gray-500'}`}>
+            <span className={`text-lg md:text-xl transition-colors font-bold tracking-tight ${isSelected ? 'text-blue-900' : 'text-gray-700'}`}>
               {item}
             </span>
           </label>
