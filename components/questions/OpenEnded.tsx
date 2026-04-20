@@ -21,13 +21,6 @@ export default function OpenEnded({ value, onChange }: OpenEndedProps) {
             }
           `}
         />
-        <div className={`
-          absolute bottom-5 right-6 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest
-          transition-opacity duration-300
-          ${value ? 'bg-blue-600 text-white opacity-100' : 'bg-gray-300 text-gray-500 opacity-50'}
-        `}>
-          {value.length} characters
-        </div>
       </div>
     </div>
   );

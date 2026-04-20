@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Header from '@/components/Header';
 import NPSRating from '@/components/questions/NPSRating';
 import StarMatrix from '@/components/questions/StarMatrix';
@@ -10,17 +10,8 @@ import MultiSelect from '@/components/questions/MultiSelect';
 import OpenEnded from '@/components/questions/OpenEnded';
 import ProgressBar from '@/components/ProgressBar';
 import ThankYou from '@/components/ThankYou';
+import { SurveyResponse } from '../Backend/Types';
 
-interface SurveyResponse {
-  q1?: number;
-  q2?: Record<string, number>;
-  q3?: number;
-  q4?: Record<string, number>;
-  q5?: string;
-  q6?: string[];
-  q7?: string;
-  q8?: string;
-}
 
 const PAGES = [
   {
@@ -119,17 +110,82 @@ export default function Survey() {
   const [currentPage, setCurrentPage] = useState(0);
   const [responses, setResponses] = useState<SurveyResponse>({});
   const [isCompleted, setIsCompleted] = useState(false);
+  const [isInitialized, setIsInitialized] = useState(false);
 
-  const handleResponse = (questionId: string, value: any) => {
-    setResponses((prev) => ({ ...prev, [questionId]: value }));
-  };
+  // Load from localStorage
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedResponses = localStorage.getItem('survey_responses');
+      const savedPage = localStorage.getItem('survey_page');
+      if (savedResponses) {
+        try {
+          setResponses(JSON.parse(savedResponses));
+        } catch (e) {
+          console.error('Failed to parse saved responses', e);
+        }
+      }
+      if (savedPage) {
+        setCurrentPage(parseInt(savedPage, 10));
+      }
+      setIsInitialized(true);
+    }
+  }, []);
+
+  // Save to localStorage
+  useEffect(() => {
+    if (typeof window !== 'undefined' && isInitialized) {
+      localStorage.setItem('survey_responses', JSON.stringify(responses));
+      localStorage.setItem('survey_page', currentPage.toString());
+    }
+  }, [responses, currentPage, isInitialized]);
 
   const handleNext = () => {
     if (currentPage < PAGES.length - 1) {
       setCurrentPage(currentPage + 1);
     } else {
       setIsCompleted(true);
+      localStorage.removeItem('survey_responses');
+      localStorage.removeItem('survey_page');
     }
+  };
+
+  const handleResponse = (questionId: string, value: any) => {
+    const newResponses = { ...responses, [questionId]: value };
+    setResponses(newResponses);
+
+    // Auto-advance logic
+    const currentPageData = PAGES[currentPage];
+    const allQuestionsAnswered = currentPageData.questions.every(q => {
+      const resp = q.id === questionId ? value : responses[q.id as keyof SurveyResponse];
+      
+      if (q.type === 'starMatrix' || q.type === 'likert') {
+        const matrixQ = q as any;
+        // Case A: Question has only one item and stores a primitive value
+        if (matrixQ.items.length === 1 && typeof resp === 'number') {
+          return true;
+        }
+        
+        // Case B: Matrix stores a Record of items
+        if (!resp || typeof resp !== 'object') return false;
+        return matrixQ.items.every((item: string) => (resp as any)[item] !== undefined);
+      }
+      return resp !== undefined && resp !== null && resp !== '';
+    });
+
+    // Auto-advance logic (only for specific types)
+    const currentQuestion = currentPageData.questions.find(q => q.id === questionId);
+    const isAutoAdvanceType = currentQuestion?.type === 'nps' || currentQuestion?.type === 'starMatrix' || currentQuestion?.type === 'likert' || currentQuestion?.type === 'boolean';
+    
+    if (isAutoAdvanceType && allQuestionsAnswered) {
+      // Small delay for better UX
+      setTimeout(() => {
+        handleNext();
+      }, 400);
+    }
+  };
+
+  const handleContinue = () => {
+    handleNext();
   };
 
   const handlePrevious = () => {
@@ -194,6 +250,7 @@ export default function Survey() {
             items={question.items}
             values={responses.q6 || []}
             onChange={(values) => handleResponse('q6', values)}
+            onNext={handleContinue}
           />
         );
       case 'q7':
@@ -219,11 +276,11 @@ export default function Survey() {
     <div className="min-h-screen flex flex-col bg-gray-50" suppressHydrationWarning>
       <Header />
 
-      <main className="flex-1 flex items-center justify-center px-4 py-8 md:py-12">
-        <div className="w-full max-w-6xl bg-white rounded-2xl shadow-lg p-8 md:p-16">
+      <main className="flex-1 flex items-center justify-center px-4 py-4 md:py-6">
+        <div className="w-full max-w-4xl bg-white rounded-xl shadow-md p-5 md:p-8">
           {/* Two-Column Layout */}
           {currentPageData.layout === 'twoColumn' ? (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
               {currentPageData.questions.map((question: any) => (
                 <div
                   key={question.id}
@@ -234,19 +291,19 @@ export default function Survey() {
                   }`}
                 >
                   {/* Question Header */}
-                  <div className="mb-8">
-                    <h2 className="heading text-xl md:text-2xl text-gray-900 mb-3 leading-tight">
+                  <div className="mb-4">
+                    <h2 className="heading mb-1 leading-tight">
                       {question.title}
                     </h2>
                     {question.subtitle && (
-                      <p className="subtitle text-base md:text-lg">
+                      <p className="subtitle opacity-80">
                         {question.subtitle}
                       </p>
                     )}
                   </div>
 
                   {/* Question Content */}
-                  <div className="mb-6 min-h-[200px]">
+                  <div className="mb-4 min-h-[120px]">
                     {renderQuestion(question)}
                   </div>
                 </div>
@@ -254,23 +311,23 @@ export default function Survey() {
             </div>
           ) : currentPageData.layout === 'vertical' ? (
             // Vertical Layout (one below the other)
-            <div className="space-y-12">
+            <div className="space-y-3">
               {currentPageData.questions.map((question: any) => (
-                <div key={question.id} className="pb-8 border-b border-gray-200 last:border-b-0">
+                <div key={question.id} className="pb-2 border-b border-gray-50 last:border-b-0">
                   {/* Question Header */}
-                  <div className="mb-8">
-                    <h2 className="heading text-xl md:text-2xl text-gray-900 mb-3 leading-tight">
+                  <div className="mb-2">
+                    <h2 className="heading mb-1 leading-tight">
                       {question.title}
                     </h2>
                     {question.subtitle && (
-                      <p className="subtitle text-base md:text-lg">
+                      <p className="subtitle opacity-80">
                         {question.subtitle}
                       </p>
                     )}
                   </div>
 
                   {/* Question Content */}
-                  <div className="mb-6 min-h-[200px]">
+                  <div className="mb-4 min-h-[120px]">
                     {renderQuestion(question)}
                   </div>
                 </div>
@@ -282,50 +339,47 @@ export default function Survey() {
               {currentPageData.questions.map((question: any) => (
                 <div key={question.id}>
                   {/* Question Header */}
-                  <div className="mb-8 text-center md:text-left">
-                    <h2 className="heading text-2xl md:text-3xl text-gray-900 mb-3 leading-tight">
+                  <div className="mb-4 text-center md:text-left">
+                    <h2 className="heading mb-2 leading-tight">
                       {question.title}
                     </h2>
                     {question.subtitle && (
-                      <p className="subtitle text-lg md:text-xl mb-2">
+                      <p className="subtitle mb-1">
                         {question.subtitle}
                       </p>
                     )}
                     {question.scale && (
-                      <p className="subtitle text-lg md:text-xl">
+                      <p className="subtitle border-l-4 border-blue-500 pl-3 italic bg-blue-50/50 py-1.5 rounded">
                         {question.scale}
                       </p>
                     )}
                   </div>
 
                   {/* Question Content */}
-                  <div className="mb-8 min-h-[200px] flex items-center justify-center">
+                  <div className="mb-4 min-h-[120px] flex items-center justify-center">
                     {renderQuestion(question)}
                   </div>
                 </div>
               ))}
             </div>
           )}
+          
+          {/* Submit Button for the final page */}
+          {currentPage === PAGES.length - 1 && (
+            <div className="flex justify-center mt-8">
+              <button 
+                onClick={() => handleNext()}
+                className="bg-blue-600 text-white px-12 py-3 rounded-full text-lg font-extrabold shadow-lg hover:bg-blue-700 hover:scale-110 active:scale-95 transition-all"
+              >
+                Submit Survey
+              </button>
+            </div>
+          )}
 
-          {/* Navigation */}
-          <div className="flex gap-4 mt-12">
-            <button
-              onClick={handlePrevious}
-              disabled={currentPage === 0}
-              className="flex-1 px-8 py-4 bg-gray-300 text-gray-800 rounded-xl font-bold text-lg hover:bg-gray-400 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-            >
-              Previous
-            </button>
-            <button
-              onClick={handleNext}
-              className="flex-1 px-8 py-4 bg-blue-600 text-white rounded-xl font-bold text-lg hover:bg-blue-700 transition-colors"
-            >
-              {currentPage === PAGES.length - 1 ? 'Submit' : 'Next'}
-            </button>
+          {/* Progress Bar moved up for better visibility in small layout */}
+          <div className="mt-4 pt-4 border-t border-gray-50">
+            <ProgressBar progress={progress} current={currentPage + 1} total={PAGES.length} />
           </div>
-
-          {/* Progress Bar */}
-          <ProgressBar progress={progress} current={currentPage + 1} total={PAGES.length} />
         </div>
       </main>
     </div>

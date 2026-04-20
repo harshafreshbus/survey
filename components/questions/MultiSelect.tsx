@@ -2,9 +2,10 @@ interface MultiSelectProps {
   items: string[];
   values: string[];
   onChange: (values: string[]) => void;
+  onNext?: () => void;
 }
 
-export default function MultiSelect({ items, values, onChange }: MultiSelectProps) {
+export default function MultiSelect({ items, values, onChange, onNext }: MultiSelectProps) {
   const handleToggle = (item: string) => {
     if (values.includes(item)) {
       onChange(values.filter((v) => v !== item));
@@ -47,12 +48,31 @@ export default function MultiSelect({ items, values, onChange }: MultiSelectProp
                 )}
               </div>
             </div>
-            <span className={`text-lg md:text-xl transition-colors font-bold tracking-tight ${isSelected ? 'text-blue-900' : 'text-gray-700'}`}>
+            <span className={`subtitle ${isSelected ? 'opacity-100' : 'opacity-90'}`}>
               {item}
             </span>
           </label>
         );
       })}
+      <div className="flex justify-center mt-8">
+        <button 
+          onClick={(e) => {
+            if (values.length > 0 && onNext) {
+              onNext();
+            }
+          }}
+          disabled={values.length === 0}
+          className={`
+            px-12 py-3 rounded-full text-lg font-extrabold transition-all duration-300
+            ${values.length > 0
+              ? 'bg-blue-600 text-white shadow-lg hover:bg-blue-700 hover:scale-110 active:scale-95'
+              : 'bg-gray-200 text-gray-400 cursor-not-allowed opacity-60'
+            }
+          `}
+        >
+          Next
+        </button>
+      </div>
     </div>
   );
 }

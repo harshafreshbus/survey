@@ -24,8 +24,8 @@ export default function ThankYou({ responses }: ThankYouProps) {
               src="assets/images/tripDetails/journeySuccess.svg"
               style={{ color: 'transparent' }}
             />
-            <p className="exo_2_87f4e286-module__e1ZCMG__className text-base font-extrabold">
-              THANK YOU!
+            <p className="thank-you">
+              THANK YOU FOR CHOOSING US
             </p>
             <p className="mt-3 max-w-xs text-center text-gray-800">
               We appreciate your valuable feedback

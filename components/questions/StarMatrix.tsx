@@ -49,7 +49,7 @@ export default function StarMatrix({ items, values, onChange }: StarMatrixProps)
 
         return (
           <div key={item} className="flex flex-col md:flex-row md:items-center justify-between gap-3 py-3 px-3 border-b border-gray-100 last:border-0 hover:bg-gray-50/70 rounded-lg transition-colors">
-            <span className="text-gray-800 font-bold text-base md:text-lg tracking-tight">{item}</span>
+            <span className="subtitle">{item}</span>
             <div className="flex gap-2">
               {[1, 2, 3, 4, 5].map((star) => (
                 <StarIcon

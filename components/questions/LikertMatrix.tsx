@@ -29,11 +29,11 @@ export default function LikertMatrix({ items, values, onChange, withEmojis = tru
       {items.map((item) => {
         const rating = values[item] || 0;
         return (
-          <div key={item} className="space-y-4">
-            <p className="text-gray-900 font-bold text-lg md:text-xl tracking-tight leading-tight">
+          <div key={item} className="flex flex-col gap-4 p-3 rounded-xl hover:bg-gray-50/50 transition-colors">
+            <p className="subtitle text-center md:text-left">
               {item}
             </p>
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex gap-2 md:gap-4 flex-wrap justify-center">
               {scales.map((scale) => {
                 const isSelected = rating === scale.value;
                 return (
@@ -41,20 +41,25 @@ export default function LikertMatrix({ items, values, onChange, withEmojis = tru
                     key={scale.value}
                     onClick={() => handleRating(item, scale.value)}
                     className={`
-                      flex-1 px-4 py-4 rounded-2xl font-bold text-sm md:text-base
+                      w-16 h-20 md:w-20 md:h-24 rounded-xl font-bold
                       transition-all duration-300 border-2
-                      flex flex-col items-center gap-2
-                      hover:scale-105
+                      flex flex-col items-center justify-center gap-1.5
+                      hover:scale-110 active:scale-95
                       ${isSelected
-                        ? 'bg-blue-600 border-blue-600 text-white shadow-xl scale-110 z-10'
-                        : 'bg-white border-gray-400 text-gray-700 hover:border-blue-400 hover:bg-blue-50'
+                        ? 'bg-blue-600 border-blue-600 text-white shadow-lg scale-110 z-10'
+                        : 'bg-white border-gray-200 text-gray-700 hover:border-blue-400 hover:bg-blue-50'
                       }
                     `}
+                    title={scale.label}
                   >
-                    {withEmojis && <span className="text-3xl md:text-4xl">{scale.emoji}</span>}
-                    <span className="text-xs md:text-sm uppercase tracking-wider font-semibold">
-                      {scale.label.split(' ').pop()}
-                    </span>
+                    {withEmojis && (
+                      <>
+                        <span className="text-3xl md:text-4xl">{scale.emoji}</span>
+                        <span className={`text-[10px] md:text-[11px] font-bold leading-tight text-center px-1 uppercase tracking-tighter ${isSelected ? 'text-blue-100' : 'text-gray-400'}`}>
+                          {scale.label}
+                        </span>
+                      </>
+                    )}
                   </button>
                 );
               })}
