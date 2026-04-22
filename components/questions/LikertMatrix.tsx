@@ -33,7 +33,7 @@ export default function LikertMatrix({ items, values, onChange, withEmojis = tru
             <p className="subtitle text-center md:text-left">
               {item}
             </p>
-            <div className="flex gap-2 md:gap-4 flex-wrap justify-center">
+            <div className="flex gap-1.5 md:gap-2 justify-center flex-nowrap">
               {scales.map((scale) => {
                 const isSelected = rating === scale.value;
                 return (
@@ -41,12 +41,12 @@ export default function LikertMatrix({ items, values, onChange, withEmojis = tru
                     key={scale.value}
                     onClick={() => handleRating(item, scale.value)}
                     className={`
-                      w-16 h-20 md:w-20 md:h-24 rounded-xl font-bold
+                      w-[72px] h-[85px] md:w-20 md:h-24 rounded-xl font-bold
                       transition-all duration-300 border-2
-                      flex flex-col items-center justify-center gap-1.5
-                      hover:scale-110 active:scale-95
+                      flex flex-col items-center justify-center gap-1
+                      hover:scale-105 active:scale-95
                       ${isSelected
-                        ? 'bg-blue-600 border-blue-600 text-white shadow-lg scale-110 z-10'
+                        ? 'bg-blue-600 border-blue-600 text-white shadow-md z-10'
                         : 'bg-white border-gray-200 text-gray-700 hover:border-blue-400 hover:bg-blue-50'
                       }
                     `}
@@ -54,8 +54,8 @@ export default function LikertMatrix({ items, values, onChange, withEmojis = tru
                   >
                     {withEmojis && (
                       <>
-                        <span className="text-3xl md:text-4xl">{scale.emoji}</span>
-                        <span className={`text-[10px] md:text-[11px] font-bold leading-tight text-center px-1 uppercase tracking-tighter ${isSelected ? 'text-blue-100' : 'text-gray-400'}`}>
+                        <span className="text-2xl md:text-3xl">{scale.emoji}</span>
+                        <span className={`text-[9px] md:text-[10px] font-bold leading-tight text-center px-1 uppercase tracking-tighter ${isSelected ? 'text-blue-100' : 'text-gray-400'}`}>
                           {scale.label}
                         </span>
                       </>

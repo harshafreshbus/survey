@@ -1,10 +1,42 @@
+export interface SurveyQuestion {
+  id: number;
+  name: string;
+  description: string;
+  type: 'rating' | 'starMatrix' | 'likert' | 'boolean' | 'multiSelect' | 'openEnded';
+  positiveText?: string;
+  negativeText?: string;
+  options?: Array<{ id: number; label: string; value: string }>;
+  answer?: string;
+}
+
+export interface SurveySection {
+  id: number;
+  name: string;
+  description: string;
+  questions: SurveyQuestion[];
+}
+
+export interface SurveyData {
+  id: number;
+  name: string;
+  description: string;
+  sections: SurveySection[];
+}
+
 export interface SurveyResponse {
-  q1?: number;
-  q2?: Record<string, number>;
-  q3?: number;
-  q4?: Record<string, number>;
-  q5?: string;
-  q6?: string[];
-  q7?: string;
-  q8?: string;
+  survey: SurveyData;
+}
+
+export interface FeedbackPayload {
+  questionId: number;
+  answer: string;
+  ticketId: string;
+  comment: string;
+}
+
+export interface FeedbackResponse {
+  success: boolean;
+  ticketId: number;
+  customerId: number;
+  isFinal: boolean;
 }

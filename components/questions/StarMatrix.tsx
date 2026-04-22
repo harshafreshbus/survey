@@ -19,8 +19,8 @@ const StarIcon = ({ filled, onClick, onMouseEnter, onMouseLeave }: {
     className="focus:outline-none transition-transform hover:scale-125 duration-200"
   >
     <svg
-      width="44"
-      height="44"
+      width="32"
+      height="32"
       viewBox="0 0 24 24"
       fill={filled ? "#facc15" : "none"}
       stroke={filled ? "#facc15" : "#d1d5db"}
