@@ -17,7 +17,7 @@ export default function OpenEnded({ value, onChange }: OpenEndedProps) {
             focus:outline-none transition-all duration-300 resize-none
             ${value
               ? 'border-blue-500 bg-white shadow-xl'
-              : 'border-gray-200 bg-gray-50 hover:border-gray-300'
+              : 'border-gray-200 bg-white hover:border-gray-300'
             }
           `}
         />
